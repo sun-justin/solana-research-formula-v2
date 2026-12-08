@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Daily Solana Research Formula entry (v2, regime-first).
+"""Daily Solana Research Formula entry (v3, flow-first).
 
 Writes the formula text to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt
 when set, for local testing). Stdlib only. The gate requires UTF-8 text of
@@ -10,32 +10,30 @@ the formula ever violates that.
 import os
 import sys
 
-# Why regime first: a price signal means different things in different
-# markets, so reading the regime before the signals keeps the rest of the
-# formula honest. A funding flip in a strong bull trend is noise; the same
-# flip in a bear or high-volatility regime is a warning. Triage then asks
-# two of the three lenses (price, on-chain, sentiment) to agree before any
-# action, because a single source can be wrong for boring reasons — a stale
-# feed, a one-off whale transfer, a social spike with no follow-through —
-# and agreement across independent sources is what filters those out.
-# Finally the 12-hour dedupe exists because an alert you have already seen
-# five times stops being an alert; throttling repeats is what keeps the
-# human in the loop actually paying attention when a new one arrives.
+# Why flow first: price follows money, not the other way round. ETF
+# inflows, funding and open interest show where capital is actually
+# moving before the chart confirms it, so reading flows first keeps the
+# formula ahead of the price instead of narrating it afterwards. Each
+# hot signal then earns exactly one point, and the score — not a gut
+# feeling — picks the single action: BUY with a fixed 2% risk, HOLD, or
+# SELL half. One decision, one size, no second-guessing at the desk.
+# Alerts are tiered by that decision (instant for BUY/SELL, digest for
+# HOLD) with a 6-hour dedupe, so the human only hears from the pipeline
+# when there is something to do. On failure the pipeline reuses the last
+# good values, backs off, and pages loudly instead of going silent.
 
 FORMULA = (
-    "SOLANA DAILY RESEARCH FORMULA — REGIME-FIRST, 07:00 UTC, cron + Python. "
-    "1) Regime: CoinGecko SOL 30d return, ATR-14; >+20% bull, <-15% bear, "
-    "ATR>6% volatile. "
-    "2) Price: Jupiter SOL/USD vs 4h VWAP; Coinalyze funding flip or "
-    "|rate|>0.05%/8h. "
-    "3) On-chain: Solscan wallets vs 30d median ±25%; DefiLlama DEX vol; "
-    "whale >$2M. "
-    "4) Sentiment: Santiment social-volume z>2. "
-    "5) Triage: act needs 2-of-3 (price, on-chain, sentiment) agreeing, "
-    "else watch. "
-    "6) Alerts: Discord webhook; Pushover if act holds 2 checks; 12h "
-    "dedupe per key in SQLite; quiet days: 08:00 digest. "
-    "7) Gaps: retry 3x, then 'DATA GAP' alert."
+    "SOLANA DAILY RESEARCH FORMULA — FLOW-FIRST, 07:00 UTC, cron + Python. "
+    "1) Flows: Farside SOL ETF net flow; Coinglass funding + OI; inflow "
+    ">$10M or OI +15% = hot. "
+    "2) Price: Binance SOL/USDT breaks 20d high/low; volume >1.5x 30d avg confirms. "
+    "3) On-chain: Solscan active wallets vs 30d median; DefiLlama DEX vol "
+    "±25%. "
+    "4) Score: +1 per hot signal; ≥2 BUY 2% risk, 1 HOLD, 0 SELL half. "
+    "5) Alerts: Telegram bot; BUY/SELL instant, HOLD/quiet day in 08:00 digest; 6h "
+    "dedupe per key in SQLite. "
+    "6) Gaps: reuse last good data, retry 3x 60s backoff, then 'DATA GAP' "
+    "page; CoinGecko free tier, cost <$2/day."
 )
 
 
@@ -48,10 +46,10 @@ def main() -> int:
         print("gate fail: entry is only whitespace", file=sys.stderr)
         return 1
     text.encode("utf-8")  # raises on non-UTF-8
-    # Every numbered step must survive: a formula missing one of its seven
+    # Every numbered step must survive: a formula missing one of its six
     # steps is incomplete even if it still fits the 1-600 char gate, so
     # fail loudly rather than writing a truncated workflow.
-    for step in range(1, 8):
+    for step in range(1, 7):
         marker = f"{step})"
         if marker not in text:
             print(f"gate fail: formula is missing step {marker}", file=sys.stderr)

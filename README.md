@@ -1,51 +1,54 @@
-[![The Daily Solana Research Formula](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f.svg)](https://make.fun/c/u-cukimbekk-the-daily-solana-research-formula-6210d10f)
-[![Rank](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/sun-justin/solana-research-formula-v2/rank.svg)](https://make.fun/c/u-cukimbekk-the-daily-solana-research-formula-6210d10f)
-[![Reward](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/sun-justin/solana-research-formula-v2/reward.svg)](https://make.fun/c/u-cukimbekk-the-daily-solana-research-formula-6210d10f)
+# The Daily Solana Research Formula — v3 (Flow-First)
 
-# The Daily Solana Research Formula — v2 (Regime-First)
+[![make.fun · u-cukimbekk-the-daily-solana-research-formula-6210d10f](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f.svg)](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-the-daily-solana-research-formula-6210d10f)
+[![rank](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/sun-justin/solana-research-formula-v2/rank.svg)](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-the-daily-solana-research-formula-6210d10f)
+[![reward](https://make.fun/badge/u-cukimbekk-the-daily-solana-research-formula-6210d10f/sun-justin/solana-research-formula-v2/reward.svg)](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f?utm_source=github&utm_medium=readme&utm_campaign=u-cukimbekk-the-daily-solana-research-formula-6210d10f)
 
-Entry for [The Daily Solana Research Formula](https://make.fun/c/u-cukimbekk-the-daily-solana-research-formula-6210d10f) bounty on make.fun.
+[The Daily Solana Research Formula](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f) — a flow-first daily Solana research formula: money flows first, then price and on-chain confirm, then one scored decision (BUY / HOLD / SELL) with tiered alerts.
+
+Entry for [The Daily Solana Research Formula](https://make.fun/bounty/u-cukimbekk-the-daily-solana-research-formula-6210d10f) bounty on make.fun.
 
 Owner: [sun-justin/solana-research-formula-v2](https://github.com/sun-justin/solana-research-formula-v2)
 
 ## What it is
 
-`main.py` (stdlib only, Python 3.13) writes a 598-character formula to
+`main.py` (stdlib only, Python 3.13) writes a 594-character formula to
 `/output/entry.txt`: a practical, ordered AI workflow that automates daily
-Solana market research and alerting, built regime-first instead of
-signal-first.
+Solana market research and alerting, built flow-first instead of
+regime-first (v2).
 
-> SOLANA DAILY RESEARCH FORMULA — REGIME-FIRST, 07:00 UTC, cron + Python. 1) Regime: CoinGecko SOL 30d return, ATR-14; >+20% bull, <-15% bear, ATR>6% volatile. 2) Price: Jupiter SOL/USD vs 4h VWAP; Coinalyze funding flip or |rate|>0.05%/8h. 3) On-chain: Solscan wallets vs 30d median ±25%; DefiLlama DEX vol; whale >$2M. 4) Sentiment: Santiment social-volume z>2. 5) Triage: act needs 2-of-3 (price, on-chain, sentiment) agreeing, else watch. 6) Alerts: Discord webhook; Pushover if act holds 2 checks; 12h dedupe per key in SQLite; quiet days: 08:00 digest. 7) Gaps: retry 3x, then 'DATA GAP' alert.
+> SOLANA DAILY RESEARCH FORMULA — FLOW-FIRST, 07:00 UTC, cron + Python. 1) Flows: Farside SOL ETF net flow; Coinglass funding + OI; inflow >$10M or OI +15% = hot. 2) Price: Binance SOL/USDT breaks 20d high/low; volume >1.5x 30d avg confirms. 3) On-chain: Solscan active wallets vs 30d median; DefiLlama DEX vol ±25%. 4) Score: +1 per hot signal; ≥2 BUY 2% risk, 1 HOLD, 0 SELL half. 5) Alerts: Telegram bot; BUY/SELL instant, HOLD/quiet day in 08:00 digest; 6h dedupe per key in SQLite. 6) Gaps: reuse last good data, retry 3x 60s backoff, then 'DATA GAP' page; CoinGecko free tier, cost <$2/day.
 
-The formula covers, in 7 numbered steps:
+The formula covers, in 6 numbered steps:
 
-1. **Regime first** — CoinGecko SOL 30-day return + ATR-14 classifies the
-   day before any signal is read: >+20% bull, <-15% bear, ATR > 6%
-   volatile.
-2. **Price** — Jupiter SOL/USD vs 4h VWAP; Coinalyze funding; a funding
-   flip or |rate| > 0.05%/8h flags.
-3. **On-chain** — Solscan active wallets vs 30-day median ±25%;
-   DefiLlama DEX volume; whale moves > $2M.
-4. **Sentiment** — Santiment social-volume z-score > 2.
-5. **Signal triage** — act only when 2-of-3 (price, on-chain, sentiment)
-   agree; anything else is watch.
-6. **Alerting** — Discord webhook, Pushover escalation only if an act
-   signal holds across 2 checks; 12h dedupe per signal key in SQLite;
-   quiet days get an 08:00 digest only.
-7. **Failure handling** — retry 3x, then a `DATA GAP` alert (never
-   silent).
+1. **Flows first** — Farside SOL ETF net flow; Coinglass funding + open
+   interest. Inflow > $10M or OI +15% counts as hot.
+2. **Price confirms** — Binance SOL/USDT breaks the 20-day high/low;
+   volume above 1.5x the 30-day average confirms.
+3. **On-chain confirms** — Solscan active wallets vs 30-day median;
+   DefiLlama DEX volume ±25%.
+4. **One scored decision** — +1 point per hot signal; score ≥ 2 means
+   BUY with 2% risk, 1 means HOLD, 0 means SELL half.
+5. **Tiered alerting** — Telegram bot; BUY/SELL alert instantly, HOLD
+   or a quiet day goes into the 08:00 digest; 6h dedupe per signal key in SQLite.
+6. **Failure handling** — reuse last good values, retry 3x with 60s
+   backoff, then a `DATA GAP` page; CoinGecko free tier caps cost below
+   $2/day.
 
-## Why regime-first works
+## Why flow-first works
 
-Most daily research routines read signals first and ask about context
-later, which is backwards: the same funding flip or social spike means
-something completely different in a bull market than in a bear or
-high-volatility one. Classifying the regime up front gives every signal
-that follows a frame to be judged against, and the 2-of-3 triage rule
-then acts as a second filter — no single source, however loud, can
-trigger an action on its own. Together the two rules keep the workflow
-quiet on ordinary days and decisive on the days that actually matter,
-which is the whole point of automating the routine in the first place.
+Price follows money, not the other way round. ETF inflows, funding and
+open interest show where capital is actually moving before the chart
+confirms it, so reading flows first keeps the formula ahead of the price
+instead of narrating it afterwards. Each hot signal then earns exactly
+one point, and the score — not a gut feeling — picks the single action:
+BUY with a fixed 2% risk, HOLD, or SELL half. One decision, one size,
+no second-guessing at the desk. Alerts are tiered by that decision, so
+the human only hears from the pipeline when there is something to do,
+and on failure the pipeline reuses the last good values, backs off, and
+pages loudly instead of going silent. That is the sharp edge over v2,
+which classified the regime but never produced an executable decision
+and said nothing about rate limits or cost.
 
 ## Run it
 
